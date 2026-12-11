@@ -11,7 +11,8 @@ namespace DocTools.Dtos
 
         public ChmHHP(string chmFile, string workTmpDir)
         {
-            this.ChmFile = chmFile;
+            this.ChmFile = Path.GetFullPath(chmFile);
+            this.CompiledFile = Path.GetFileName(this.ChmFile);
             this.WorkTmpDir = workTmpDir;
 
             if (!string.IsNullOrWhiteSpace(this.WorkTmpDir))
@@ -21,6 +22,8 @@ namespace DocTools.Dtos
         }
 
         public string ChmFile { get; set; }
+
+        public string CompiledFile { get; set; }
 
         public string WorkTmpDir { get; set; }
 
@@ -34,7 +37,7 @@ namespace DocTools.Dtos
                 {
                     return string.Empty;
                 }
-                return Path.GetFileName(this.ChmFile);
+                return Path.GetFileNameWithoutExtension(this.ChmFile);
             }
         }
 

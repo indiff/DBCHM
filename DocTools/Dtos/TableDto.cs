@@ -27,6 +27,11 @@ namespace DocTools.Dtos
         [Display(Name = "表名")]
         public string TableName { get; set; }
 
+        public string GetHtmlFileName()
+        {
+            return this.TableName + (string.IsNullOrWhiteSpace(this.Comment) ? string.Empty : " " + this.Comment) + ".html";
+        }
+
         /// <summary>
         /// 行数
         /// </summary>

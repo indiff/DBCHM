@@ -80,23 +80,23 @@
             </tr>
             @foreach (var item in Model.Tables)
             {
-                if (item != null && item.TableModule != null)
+                if (item != null && !string.IsNullOrWhiteSpace(item.TableModule))
                 {
             <tr>
                 <td>@item.TableOrder</td>
                 <td colspan="3">
-                    <a href="表结构(@(Model.Tables.Count))/@(item.TableModule)/@(item.TableName +" "+item.Comment).html">@item.TableName</a>
+                    <a href="表结构(@(Model.Tables.Count))/@(item.TableModule)/@item.GetHtmlFileName()">@item.TableName</a>
                 </td>
                 <td colspan="3">@(item.TableRows)</td>
                 <td colspan="2">@(string.IsNullOrEmpty(item.Comment)?"&nbsp;" : item.Comment)</td>
             </tr>
                 }
-                if (item != null && item.TableModule == null)
+                if (item != null && string.IsNullOrWhiteSpace(item.TableModule))
                 {
             <tr>
                 <td>@item.TableOrder</td>
                 <td colspan="3">
-                    <a href="表结构(@(Model.Tables.Count))/@(item.TableName +" "+item.Comment).html">@item.TableName</a>
+                    <a href="表结构(@(Model.Tables.Count))/@item.GetHtmlFileName()">@item.TableName</a>
                 </td>
                 <td colspan="3">@(item.TableRows)</td>
                 <td colspan="2">@(string.IsNullOrEmpty(item.Comment)?"&nbsp;" : item.Comment)</td>

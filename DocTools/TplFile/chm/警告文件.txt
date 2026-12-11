@@ -1,0 +1,18 @@
+﻿<LI><OBJECT type="text/sitemap">
+        <param name="Name" value="数据库目录  by tyj">
+        <param name="Local" value="数据库目录.html">
+        <param name="ImageNumber" value="11">
+    </OBJECT>
+</LI>
+
+这里的格式不要调整为
+
+<LI>
+    <OBJECT type="text/sitemap">
+        <param name="Name" value="数据库目录  by tyj">
+        <param name="Local" value="数据库目录.html">
+        <param name="ImageNumber" value="11">
+    </OBJECT>
+</LI>
+
+这是微软的bug，不然生成不了chm的左侧目录

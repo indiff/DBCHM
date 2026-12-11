@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.IO;
 using System.Text;
+using ZetaLongPaths;
 
 namespace MJTop.Data
 {
@@ -114,20 +115,20 @@ namespace MJTop.Data
             {
                 int index = Info.TableNames.FindIndex(t => t.Equals(item.Key, StringComparison.OrdinalIgnoreCase));
                 string rowTableName = Info.TableNames[index];
-                string filePath = Path.Combine(codeDir, rowTableName + ".cs");
+                string filePath = ZlpPathHelper.Combine(codeDir, rowTableName + ".cs");
 
                 string newCodeDir = codeDir, newNameSpace = strNamespace;
                 if (AutoNameSpaceByTableNamePrefix && rowTableName.Contains("_"))
                 {
                     string prefix = rowTableName.Split('_')[0].ToUpper();
 
-                    newCodeDir = Path.Combine(codeDir, prefix);
+                    newCodeDir = ZlpPathHelper.Combine(codeDir, prefix);
 
                     if (!Directory.Exists(newCodeDir))
                     {
                         Directory.CreateDirectory(newCodeDir);
                     }
-                    filePath = Path.Combine(newCodeDir, rowTableName + ".cs");
+                    filePath = ZlpPathHelper.Combine(newCodeDir, rowTableName + ".cs");
 
                     newNameSpace = strNamespace + "." + prefix;
                 }

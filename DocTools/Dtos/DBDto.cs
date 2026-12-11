@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace DocTools.Dtos
 {
@@ -40,7 +41,7 @@ namespace DocTools.Dtos
                 bool isModule = false;
                 foreach (var t in Tables)
                 {
-                    if (!String.IsNullOrEmpty(t.TableModule))
+                    if (!String.IsNullOrWhiteSpace(t.TableModule))
                     {
                         isModule = true;
                     }
@@ -51,7 +52,7 @@ namespace DocTools.Dtos
                     _TableDict = new SortedDictionary<string, List<TableDto>>();
                     Tables.ForEach(t =>
                     {
-                        if (String.IsNullOrEmpty(t.TableModule))
+                        if (String.IsNullOrWhiteSpace(t.TableModule))
                         {
                             List<TableDto> list = null;
                             if (!_TableDict.ContainsKey("未知"))
@@ -125,12 +126,29 @@ namespace DocTools.Dtos
         /// <summary>
         /// 数据库视图
         /// </summary>
-        public Dictionary<string, string> Views { get; set; }
+        private Dictionary<string, string> _views;
+        public Dictionary<string, string> Views
+        {
+            get => _views?.Where(kvp => kvp.Key?.Length > 0 && kvp.Value?.Length > 0)
+                           .ToDictionary(kvp => FilterIllegalDir(kvp.Key), kvp => kvp.Value)
+                   ?? new Dictionary<string, string>();
+
+            set => _views = value;
+        }
 
         /// <summary>
         /// 数据库存储过程
         /// </summary>
-        public Dictionary<string, string> Procs { get; set; }
+        private Dictionary<string, string> _procs;
+
+        public Dictionary<string, string> Procs
+        {
+            get => _procs?.Where(kvp => kvp.Key?.Length > 0 && kvp.Value?.Length > 0)
+                           .ToDictionary(kvp => FilterIllegalDir(kvp.Key), kvp => kvp.Value)
+                   ?? new Dictionary<string, string>();
+
+            set => _procs = value;
+        }
 
         /// <summary>
         /// 其他一些参数数据，用法如 winform 控件的 Tag属性
@@ -147,6 +165,27 @@ namespace DocTools.Dtos
             if (str.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
             {
                 str = string.Join(" ", str.Split(Path.GetInvalidFileNameChars()));
+            }
+            var problematicChars = new Dictionary<string, string>
+            {
+                { "+", "" },
+                { "<", "" },
+                { ">", "" },
+                { "=", "" },
+                { "&", "" },
+                { "|", "" },
+                { "?", "" },
+                { "*", "" },
+                { "\"", "" },
+                { ":", "_" },
+                { ";", "_" },
+                { "，", "," },
+                { "。", "." }
+            };
+
+            foreach (var kvp in problematicChars)
+            {
+                str = str.Replace(kvp.Key, kvp.Value);
             }
             return str;
         }

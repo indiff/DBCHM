@@ -16,13 +16,13 @@ namespace DocTools.DBDoc
         /// <summary>
         /// 定义配置存放的路径 => C:\Users\用户名\AppData\Local\DBCHM
         /// </summary>
-        public static string AppPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), ConfigFileName);
+        public static string AppPath = ZlpPathHelper.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), ConfigFileName);
 
         public Doc(DBDto dto, string filter)
         {
             this.Dto = dto;
             this.Filter = filter;
-            this.WorkTmpDir = Path.Combine(AppPath, dto.DBType + "_" + dto.DBName);
+            this.WorkTmpDir = ZlpPathHelper.Combine(AppPath, dto.DBType + "_" + dto.DBName);
             if (ZlpIOHelper.DirectoryExists(this.WorkTmpDir))
             {
                 ZlpIOHelper.DeleteDirectory(this.WorkTmpDir, true);

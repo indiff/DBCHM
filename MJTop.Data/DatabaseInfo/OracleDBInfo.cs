@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Data;
+using System.Data.Common;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -234,6 +236,9 @@ namespace MJTop.Data.DatabaseInfo
             procSql = string.Format("select * from (SELECT name,xmlagg(xmlparse(content text||' ' wellformed) order by line asc).getclobval() text FROM all_source where OWNER = '{0}' group by name ) order by name asc", User);
             procSql = string.Format("select(name || '(' || type || ')') as name , text from(SELECT name, type, xmlagg(xmlparse(content text|| ' ' wellformed) order by line asc).getclobval() text FROM all_source where OWNER = '{0}' group by name, type ) order by type,   name asc", User);
 
+            procSql = @"21
+321
+";
             try
             {
                 //查询Oracle的所有序列
@@ -249,7 +254,8 @@ namespace MJTop.Data.DatabaseInfo
 
                 try
                 {
-                    this.Procs = Db.ReadNameValues(procSql);
+                    //this.Procs = Db.ReadNameValues(procSql);
+                    this.Procs = OraclFuncs();
                     handleProcsByIndiff();
                 }
                 catch (Exception e)
@@ -389,6 +395,126 @@ namespace MJTop.Data.DatabaseInfo
             {
                 this.Procs = nvc;
             }
+        }
+
+  
+        public virtual NameValueCollection OraclFuncs()
+        {
+            NameValueCollection nvc = null;
+            DbConnection conn = null;
+
+            // 对应 Python 中的 OBJECT_TYPES 字典
+            var objectTypes = new Dictionary<string, string>
+            {
+                { "PROCEDURE", "Procedures" },
+                { "FUNCTION", "Functions" },
+                { "PACKAGE", "Packages" },
+                { "PACKAGE BODY", "PackageBodies" },
+                { "TRIGGER", "Triggers" },
+                { "VIEW", "Views" }
+            };
+            try
+        {
+                nvc = new NameValueCollection();
+                using (conn = Db.CreateConn())
+                {
+                    conn.Open();
+
+                    using (var cursor = conn.CreateCommand())
+                    {
+                        // 设置会话参数
+                        cursor.CommandText = "ALTER SESSION SET NLS_DATE_FORMAT = 'YYYY-MM-DD HH24:MI:SS'";
+                        cursor.ExecuteNonQuery();
+                        cursor.CommandText = "ALTER SESSION SET NLS_TIMESTAMP_FORMAT = 'YYYY-MM-DD HH24:MI:SS.FF'";
+                        cursor.ExecuteNonQuery();
+
+                        // 获取所有对象
+                        cursor.CommandText = @"
+                        SELECT OBJECT_TYPE, OBJECT_NAME
+                        FROM USER_OBJECTS
+                        WHERE OBJECT_TYPE IN ('PROCEDURE', 'FUNCTION', 'TRIGGER')
+                        -- AND STATUS = 'VALID'
+                        ORDER BY OBJECT_TYPE, OBJECT_NAME";
+
+                        using (var reader = cursor.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                string objType = reader.GetString(0);
+                                string objName = reader.GetString(1);
+
+                                if (!objectTypes.TryGetValue(objType, out string folder))
+                                    continue;
+
+                                // 特殊处理 PACKAGE BODY（Oracle 中类型名为 'PACKAGE BODY'，但 GET_DDL 用 'PACKAGE' + 'BODY'）
+                                string ddlType = objType == "PACKAGE BODY" ? "PACKAGE" : objType;
+
+                                
+                                    using (var ddlCursor = conn.CreateCommand())
+                                    {
+                                        ddlCursor.CommandText = $"SELECT DBMS_METADATA.GET_DDL('{ddlType}', '{objName}') FROM DUAL";
+                                        //ddlCursor.Parameters.Add(new OracleParameter("t", OracleDbType.Varchar2) { Value = ddlType });
+                                        //ddlCursor.Parameters.Add(new OracleParameter("n", OracleDbType.Varchar2) { Value = objName });
+                                        var result = ddlCursor.ExecuteScalar();
+                                        if (result != null && result != DBNull.Value)
+                                        {
+                                            string ddlText = result.ToString();
+                                        //--(name || '(' || TYPE || ')') AS name,
+                                        // $"  DBName: {DBName}"
+                                            var nameKey = $"{(objName ?? string.Empty)}({(ddlType ?? string.Empty)})".Trim();
+                                            //string safeNameKey = new string(nameKey
+                                            //                .Where(c => !Path.GetInvalidFileNameChars().Contains(c))
+                                            //                .ToArray());
+                                            var safeNameKey = FilterIllegalDir(nameKey);
+                                            nvc.Add(safeNameKey, ddlText);
+                                        }
+                                        //  Console.WriteLine($"Error exporting {objType} {objName}: {ex.Message}");
+                                    }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+               throw ex;
+            }
+            finally
+            {
+                conn?.Close();
+            }
+            return nvc;
+        }
+
+        private string FilterIllegalDir(string str)
+        {
+            if (str.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            {
+                str = string.Join(" ", str.Split(Path.GetInvalidFileNameChars()));
+            }
+
+            var problematicChars = new Dictionary<string, string>
+            {
+                { "+", "" },
+                { "<", "" },
+                { ">", "" },
+                { "=", "" },
+                { "&", "" },
+                { "|", "" },
+                { "?", "" },
+                { "*", "" },
+                { "\"", "" },
+                { ":", "_" },
+                { ";", "_" },
+                { "，", "," },
+                { "。", "." }
+            };
+
+            foreach (var kvp in problematicChars)
+            {
+                str = str.Replace(kvp.Key, kvp.Value);
+            }
+            return str;
         }
 
         /**

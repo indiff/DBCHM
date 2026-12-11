@@ -3,7 +3,7 @@ using iTextSharp.text;
 using iTextSharp.text.pdf;
 using System;
 using System.Collections.Generic;
-using System.IO;
+using ZetaLongPaths;
 
 namespace DocTools.DBDoc
 {
@@ -13,7 +13,7 @@ namespace DocTools.DBDoc
         {
         }
 
-        private static string TTF_Path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TplFile\\pdf\\msyh.ttf");
+        private static string TTF_Path = ZlpPathHelper.Combine(AppDomain.CurrentDomain.BaseDirectory, "TplFile\\pdf\\msyh.ttf");
 
         public override void Build(string filePath)
         {

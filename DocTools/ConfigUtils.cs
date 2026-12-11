@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security.AccessControl;
+using ZetaLongPaths;
 
 namespace DocTools
 {
@@ -22,7 +23,7 @@ namespace DocTools
         /// <summary>
         /// 定义配置存放的路径
         /// </summary>
-        public static string AppPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), ConfigFileName);
+        public static string AppPath = ZlpPathHelper.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), ConfigFileName);
 
         /// <summary>
         /// sqlite db文件的存放路径
@@ -47,7 +48,7 @@ namespace DocTools
                     ZetaLongPaths.ZlpIOHelper.CreateDirectory(AppPath);
                 }
                 AddSecurityControll2Folder(AppPath);
-                ConfigFilePath = Path.Combine(AppPath, ConfigFileName + ".db");
+                ConfigFilePath = ZlpPathHelper.Combine(AppPath, ConfigFileName + ".db");
                 Init();
             }
             catch (Exception ex)
@@ -136,7 +137,7 @@ namespace DocTools
                 {
                     foreach (string ipath in installPaths)
                     {
-                        string path = Path.Combine(dInfo.Name, ipath);
+                        string path = ZlpPathHelper.Combine(dInfo.Name, ipath);
                         if (File.Exists(path))
                         {
                             installPath = path;

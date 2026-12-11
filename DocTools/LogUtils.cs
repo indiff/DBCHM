@@ -32,12 +32,12 @@ public class LogUtils
 
         string logText = log.ToString() + "\r\n----------------------------------------------------------------------------------------------------\r\n";
         string fileName = DateTime.Now.ToString("yyyyMMdd") + ".log";
-        string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "log");
+        string dir = ZlpPathHelper.Combine(AppDomain.CurrentDomain.BaseDirectory, "log");
         if (!ZlpIOHelper.DirectoryExists(dir))
         {
             ZlpIOHelper.CreateDirectory(dir);
         }
-        fileName = Path.Combine(dir, fileName);
+        fileName = ZlpPathHelper.Combine(dir, fileName);
         ZlpIOHelper.AppendText(fileName, logText, Encoding.GetEncoding("GBK"));
     }
 

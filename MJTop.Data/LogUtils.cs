@@ -5,6 +5,7 @@ using System.Collections.Specialized;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using ZetaLongPaths;
 
 namespace MJTop.Data
 {
@@ -49,12 +50,12 @@ namespace MJTop.Data
             //这里写入根目录 log文件夹
             string logText = Log.GetModelData(log) + "\r\n----------------------------------------------------------------------------------------------------\r\n";
             string fileName = logName + DateTime.Now.ToString("yyyyMMdd") + ".log";
-            string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "log");
+            string dir = ZlpPathHelper.Combine(AppDomain.CurrentDomain.BaseDirectory, "log");
             if (!Directory.Exists(dir))
             {
                 Directory.CreateDirectory(dir);
             }
-            fileName = Path.Combine(dir, fileName);
+            fileName = ZlpPathHelper.Combine(dir, fileName);
             File.AppendAllText(fileName, logText, Encoding.UTF8);
         }
 

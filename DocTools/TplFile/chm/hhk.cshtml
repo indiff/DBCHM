@@ -22,20 +22,20 @@
     {
         foreach (var tab in Model.Tables)
         {
-            if (tab != null && tab.TableModule != null)
+            if (tab != null && !string.IsNullOrWhiteSpace(tab.TableModule))
             {
         <LI><OBJECT type="text/sitemap">
-                <param name="Name" value="@(tab.TableName + " " + tab.Comment)">
-                <param name="Local" value="表结构(@(Model.Tables.Count))\@(tab.TableModule)\@(tab.TableName + " " + tab.Comment).html">
+                <param name="Name" value="@(tab.TableName + (string.IsNullOrWhiteSpace(tab.Comment) ? string.Empty : " " + tab.Comment))">
+                <param name="Local" value="表结构(@(Model.Tables.Count))\@(tab.TableModule)\@(tab.GetHtmlFileName())">
                 <param name="ImageNumber" value="11">
             </OBJECT>
         </LI>
             }
-            if (tab != null && tab.TableModule == null)
+            if (tab != null && string.IsNullOrWhiteSpace(tab.TableModule))
             {
         <LI><OBJECT type="text/sitemap">
-                <param name="Name" value="@(tab.TableName + " " + tab.Comment)">
-                <param name="Local" value="表结构(@(Model.Tables.Count))\@(tab.TableName + " " + tab.Comment).html">
+                <param name="Name" value="@(tab.TableName + (string.IsNullOrWhiteSpace(tab.Comment) ? string.Empty : " " + tab.Comment))">
+                <param name="Local" value="表结构(@(Model.Tables.Count))\@(tab.GetHtmlFileName())">
                 <param name="ImageNumber" value="11">
             </OBJECT>
         </LI>
@@ -47,7 +47,7 @@
             {
                 <LI><OBJECT type="text/sitemap">
                         <param name="Name" value="@column.ColumnName">
-                        <param name="Local" value="表结构(@(Model.Tables.Count))\@(tab.TableName + " " + tab.Comment).html">
+                        <param name="Local" value="表结构(@(Model.Tables.Count))\@(tab.GetHtmlFileName())">
                         <param name="ImageNumber" value="11">
                     </OBJECT>
                 </LI>

@@ -37,8 +37,8 @@
                 <UL>
                     @foreach (var t in pair.Value) {
                     <LI><OBJECT type="text/sitemap">
-                            <param name="Name" value="@(t.TableName+" "+t.Comment)">
-                            <param name="Local" value="表结构(@(Model.Tables.Count))\@(t.TableModule)\@(t.TableName+" "+t.Comment).html">
+                            <param name="Name" value="@(t.TableName + (string.IsNullOrWhiteSpace(t.Comment) ? string.Empty : " " + t.Comment))">
+                            <param name="Local" value="表结构(@(Model.Tables.Count))\@(t.TableModule)\@(t.GetHtmlFileName())">
                             <param name="ImageNumber" value="11">
                         </OBJECT>
                     </LI>
@@ -50,8 +50,8 @@
                             foreach (var table in Model.Tables)
                             {
                 <LI><OBJECT type="text/sitemap">
-                        <param name="Name" value="@(table.TableName+" "+table.Comment)">
-                        <param name="Local" value="表结构(@(Model.Tables.Count))\@(table.TableName+" "+table.Comment).html">
+                        <param name="Name" value="@(table.TableName + (string.IsNullOrWhiteSpace(table.Comment) ? string.Empty : " " + table.Comment))">
+                        <param name="Local" value="表结构(@(Model.Tables.Count))\@(table.GetHtmlFileName())">
                         <param name="ImageNumber" value="11">
                     </OBJECT>
                 </LI>
